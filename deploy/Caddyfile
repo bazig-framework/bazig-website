@@ -6,8 +6,19 @@ www.bazig.tech {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	}
+	@root path /
+	header @root Link "<https://www.bazig.tech/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+	@negotiated path / /docs/* /fr/docs/* /api/*
+	header @negotiated +Vary "Accept"
+	@noindex path /search.json /hello/* /install.sh /install.ps1
+	header @noindex X-Robots-Tag "noindex"
 	@assets path *.css *.js *.woff2 *.svg *.png
-	header @assets Cache-Control "public, max-age=3600"
+	header @assets Cache-Control "public, max-age=86400"
+	@fonts path *.woff2
+	header @fonts Cache-Control "public, max-age=604800"
+	@discovery path /robots.txt /sitemap.xml /llms.txt /llms-full.txt /feed.xml *.md
+	header @discovery Cache-Control "public, max-age=3600"
 	reverse_proxy 127.0.0.1:8377
 }

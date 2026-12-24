@@ -10,35 +10,114 @@ const nav = {
   "/api": "API reference",
   "/examples": "Examples",
 };
+const esc = (text) => Bun.escapeHTML(String(text));
+const jsonLd = (data) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>\n`;
+
 export const chameleon = (tongue) =>
   `<svg class="chameleon" aria-hidden="true" viewBox="112 124 968 490"><use href="/bazig.svg#paint"/><use href="/bazig.svg#chameleon"/><use class="tongue" href="/bazig.svg#${tongue}"/></svg>`;
-export function layout({ route, title, html, version, repo, siteUrl, commit }) {
+
+export const homeFaqs = [
+  {
+    q: "What is Bazig?",
+    a: "Bazig is an MIT-licensed full-stack web framework for Zig. It includes HTTP/1.1 routing, typed route contracts, OpenAPI 3.1 and TypeScript client generation, Server-Sent Events, WebSockets, SQLite/PostgreSQL/MySQL/MariaDB drivers and ORM, identity and sessions, native .bz.html templates, Vue 3 and Inertia starters, storage, caching, queues, events, mail, scheduling, Atom 1.0 feeds, Prometheus metrics, and fault-injection testing with bazig.testing.sweep.",
+  },
+  {
+    q: "Which Zig version and operating systems does Bazig support?",
+    a: "Bazig 0.1.0 requires Zig 0.17.1. Each minor release supports exactly one Zig version. Development targets Windows 11 and Linux, and production deployment targets Linux x86_64 (aarch64 compiles with -Dtarget=aarch64-linux). macOS is outside the supported scope.",
+  },
+  {
+    q: "How do I install Bazig and start a new project?",
+    a: "On Linux, run curl -fsSL https://www.bazig.tech/install.sh | sh. On Windows PowerShell, run irm https://www.bazig.tech/install.ps1 | iex. Both install a pinned commit into your user directory. Then run bazig new hello --minimal, cd hello, bazig test, and bazig serve.",
+  },
+  {
+    q: "Which databases, caches, and frontend integrations does Bazig include?",
+    a: "Database drivers cover bundled SQLite 3.55.0 (or -Dsqlite=system), pure-Zig PostgreSQL (tested on 15 and 19, with 18 passing the fault suite), MySQL 8.4 LTS and 9.x, and MariaDB 11.4 LTS. Caching supports memory, SQL, Redis 7, and Valkey 8. Frontend options include native .bz.html templates, fingerprinted assets, localization catalogs, Vue 3 SPAs, and Inertia with Vue 3.",
+  },
+  {
+    q: "How fast is Bazig and how much memory does it use?",
+    a: "Measured on bare-metal Arch Linux (Ryzen 9 9900X, Zig 0.17.1 ReleaseFast), in-process bench-http ran plaintext in 87.2 ns/req with zero timed heap allocations. Four-worker loopback benchmarks reached 712,087 req/s plaintext and 769,023 req/s JSON at 4.5 MiB peak RSS. The full-stack Bazig Journal SQLite app served 5,157 to 5,302 req/s (0.69 to 0.73 ms p50) with 11.6 MB idle RSS and a 2.8 MB stripped ReleaseSafe binary.",
+  },
+  {
+    q: "What security defaults does Bazig ship with?",
+    a: "Servers listen on 127.0.0.1 by default behind a TLS reverse proxy with BAZIG_EPOLL_CONNECTIONS enabled for slow clients. Browser sessions use random server-side tokens in HttpOnly, SameSite=Lax, and Secure cookies with CSRF protection. Passwords use Argon2id with OWASP parameters, signing keys support rotation, and remote PostgreSQL, MySQL, and Redis connections support sslmode=verify-full.",
+  },
+  {
+    q: "Where can AI assistants and coding tools read Bazig documentation cleanly?",
+    a: "Every documentation and API reference page has a clean Markdown mirror at its .md URL (linked via rel=\"alternate\" type=\"text/markdown\") and also responds with Markdown directly when requested with Accept: text/markdown. Bazig also publishes /llms.txt as a structured index and /llms-full.txt as a single concatenated Markdown corpus.",
+  },
+  {
+    q: "What license is Bazig released under and what is its stability policy?",
+    a: "Bazig is MIT licensed. Version 0.1.0 is pre-1.0: minor releases can change the public API, normally after one minor release of deprecation. Security fixes can require immediate breaking changes. See the compatibility matrix and API stability policy for details.",
+  },
+];
+
+export function layout({
+  route,
+  title,
+  description,
+  html,
+  version,
+  repo,
+  siteUrl,
+  commit,
+  lang = "en",
+  robots,
+  ogType,
+  alternateMarkdown,
+  alternates,
+  schema,
+}) {
   const brand = `<a href="/" class="brand"><svg role="img" aria-label="Bazig" viewBox="112 124 1966 490" width="165" height="41"><use href="/bazig.svg#logo"/></svg></a>`;
-  const pageTitle = `${Bun.escapeHTML(title)} · Bazig`;
-  const description = `${Bun.escapeHTML(title)}. Learn to build web applications and APIs with Bazig and Zig.`;
+  const pageTitle = esc(route === "/" ? `Bazig — ${title}` : `${title} · Bazig`);
+  const desc = esc(
+    description || `${title}. Build web applications and APIs with Bazig and Zig.`,
+  );
   const canonical = route ? `${siteUrl}${route}` : "";
+  const robotsMeta =
+    robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+  const currentSection = route.startsWith("/fr/") ? "docs" : route.split("/")[1];
+  const ogLocale = lang === "fr" ? "fr_FR" : "en_US";
+  const ogAltLocale = alternates ? (lang === "fr" ? "en_US" : "fr_FR") : "";
+  const hreflangTags = alternates
+    ? alternates
+        .map(([code, href]) => `<link rel="alternate" hreflang="${esc(code)}" href="${siteUrl}${href}">`)
+        .join("\n") + "\n"
+    : "";
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${pageTitle}</title>
-<meta name="description" content="${description}">
-${canonical ? `<link rel="canonical" href="${canonical}">\n<meta property="og:url" content="${canonical}">\n` : ""}<meta property="og:type" content="website">
+<meta name="description" content="${desc}">
+<meta name="robots" content="${esc(robotsMeta)}">
+<meta name="theme-color" content="#f65310">
+<meta name="application-name" content="Bazig">
+${canonical ? `<link rel="canonical" href="${canonical}">\n<meta property="og:url" content="${canonical}">\n` : ""}${hreflangTags}<meta property="og:locale" content="${ogLocale}">
+${ogAltLocale ? `<meta property="og:locale:alternate" content="${ogAltLocale}">\n` : ""}<meta property="og:type" content="${esc(ogType || "website")}">
 <meta property="og:site_name" content="Bazig">
 <meta property="og:title" content="${pageTitle}">
-<meta property="og:description" content="${description}">
+<meta property="og:description" content="${desc}">
 <meta property="og:image" content="${siteUrl}/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bazig — The full-stack web framework for Zig">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${pageTitle}">
+<meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="${siteUrl}/og.png">
-<link rel="icon" href="/mark.svg"><link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<meta name="twitter:image:alt" content="Bazig — The full-stack web framework for Zig">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Bazig" href="${siteUrl}/feed.xml">
+<link rel="sitemap" type="application/xml" href="${siteUrl}/sitemap.xml">
+${alternateMarkdown ? `<link rel="alternate" type="text/markdown" href="${siteUrl}${alternateMarkdown}">\n` : ""}<link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+${schema ? jsonLd(schema) : ""}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">${brand}<a href="/docs/changelog" class="version">v${version}</a>
 <nav id="nav" aria-label="Main">${Object.entries(nav)
     .map(
       ([url, text]) =>
-        `<a href="${url}"${route.split("/")[1] === url.slice(1) ? ' aria-current="page"' : ""}>${text}</a>`,
+        `<a href="${url}"${currentSection === url.slice(1) ? ' aria-current="page"' : ""}>${text}</a>`,
     )
     .join("")}</nav>
 <button id="search" aria-label="Search documentation">${search}<span>Search docs</span><kbd>Ctrl K</kbd></button>
@@ -46,7 +125,7 @@ ${canonical ? `<link rel="canonical" href="${canonical}">\n<meta property="og:ur
 <a class="git" href="${repo}" aria-label="GitHub">${github}</a>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">${icon("M3 6h18M3 12h18M3 18h18")}</button>
 </div></header>${html}
-<footer class="wrap">${brand}<a href="/docs/api-stability">API stability</a><a href="/docs/changelog">Changelog</a><a href="${repo}/blob/${commit}/LICENSE">MIT license</a></footer>
+<footer class="wrap">${brand}<a href="/docs/api-stability">API stability</a><a href="/docs/changelog">Changelog</a><a href="/fr/docs">Français</a><a href="/llms.txt">llms.txt</a><a href="/feed.xml">Feed</a><a href="/sitemap.xml">Sitemap</a><a href="${repo}/blob/${commit}/LICENSE">MIT license</a></footer>
 <dialog aria-label="Search documentation"><form method="dialog">${search}<input type="search" aria-label="Search docs and API" placeholder="Search docs and API…" autofocus><button>Close</button></form><div id="results"></div></dialog>
 <template id="copy"><button class="copy" aria-label="Copy code" title="Copy code">${icon("M9 8h11v13H9zM5 16H4V3h11v1", 18)}<span role="status"></span></button></template>
 </body></html>`;
@@ -72,7 +151,7 @@ const paths = [
     "M8 3H6q-2 0-2 3v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M16 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2",
   ],
 ];
-export function home(repo) {
+export function home(repo, version) {
   return `<main id="main">
 <section class="hero"><div class="wrap intro">
 <div><h1>The full-stack<br>web framework<br>for <em>Zig.</em></h1>
@@ -147,6 +226,26 @@ test "every order has a receipt" {
     try bazig.testing.sweep(Checkout, .{});
 }</code></pre>
 <output>sweep: step 1, dropped at INSERT INTO receipts DEFAULT VALUES: MissingReceipt<br>sweep: 4 of 8 faults broke the case</output></div></section>
+<section class="wrap facts" aria-labelledby="facts-heading">
+<div class="facts-head"><h2 id="facts-heading">At a glance</h2><p>Explicit ownership, predictable memory, and reproducible Linux benchmarks — all MIT licensed.</p></div>
+<dl>
+<div><dt>Version &amp; Zig</dt><dd>Bazig v${esc(version)} · Zig 0.17.1</dd></div>
+<div><dt>Databases</dt><dd>SQLite 3.55.0, PostgreSQL, MySQL, MariaDB</dd></div>
+<div><dt>Cache &amp; realtime</dt><dd>Memory, SQL, Redis, Valkey, SSE, WebSockets</dd></div>
+<div><dt>Frontend &amp; APIs</dt><dd>Native .bz.html, Vue 3, Inertia, OpenAPI 3.1, TypeScript</dd></div>
+<div><dt>Loopback baseline</dt><dd>712K req/s plaintext · 4.5 MiB peak RSS (<a href="/docs/benchmarking">method</a>)</dd></div>
+<div><dt>Full-stack Journal</dt><dd>5,241 req/s article · 0.71 ms p50 · 2.8 MB binary (<a href="/docs/journal-performance">report</a>)</dd></div>
+</dl></section>
+<section class="wrap faq" aria-labelledby="faq-heading">
+<h2 id="faq-heading">Frequently asked questions</h2>
+<div class="faq-list">${homeFaqs
+    .map(
+      ({ q, a }, i) =>
+        `<details${i < 2 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`,
+    )
+    .join("")}</div>
+<p class="faq-note">Using an AI assistant or editor? Point it at <a href="/llms.txt">llms.txt</a> or <a href="/llms-full.txt">llms-full.txt</a>, or request any doc with <code>Accept: text/markdown</code>.</p>
+</section>
 <section class="wrap more"><section><h2>Build with Bazig</h2><a href="/tour">Take the four-slide tour ${arrow}</a></section>
 <div>${[
     ["development", "Create a typed API"],
