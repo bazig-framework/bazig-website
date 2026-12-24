@@ -5,7 +5,7 @@ After=network.target
 [Service]
 DynamicUser=yes
 ExecStart=/opt/bazig-website/bazig-app
-Environment=APP_HOST=127.0.0.1 APP_PORT=8377 APP_ENV=production
+Environment=APP_HOST=127.0.0.1 APP_PORT=8377 APP_ENV=production BAZIG_EPOLL_CONNECTIONS=1024
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=15
