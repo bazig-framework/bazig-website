@@ -1,0 +1,13 @@
+bazig.tech {
+	redir https://www.bazig.tech{uri} permanent
+}
+
+www.bazig.tech {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	@assets path *.css *.js *.woff2 *.svg *.png
+	header @assets Cache-Control "public, max-age=3600"
+	reverse_proxy 127.0.0.1:8377
+}

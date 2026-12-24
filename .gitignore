@@ -1,0 +1,9 @@
+.zig-cache/
+zig-out/
+zig-pkg/
+src/generated/
+.env
+node_modules/
+
+.env.*
+.vps.env

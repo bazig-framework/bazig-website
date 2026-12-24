@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "git submodule update --init --checkout --depth 1 -- vendor/bazig && zig build"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

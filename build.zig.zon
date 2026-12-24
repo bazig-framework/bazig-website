@@ -1,0 +1,8 @@
+.{
+    .name = .bazig_website,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0x8d54a3a35af7ff5d,
+    .dependencies = .{ .bazig = .{ .path = "vendor/bazig" } },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "generate.mjs", "layout.mjs", "content", "public", "vendor/bazig" },
+}

@@ -1,0 +1,3 @@
+[submodule "vendor/bazig"]
+	path = vendor/bazig
+	url = https://github.com/bazig-framework/bazig.git
