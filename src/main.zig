@@ -23,12 +23,32 @@ pub fn main(init: std.process.Init) !void {
     try bazig.shutdown.wait(init.io, .{ .stdin = config.development or init.environ_map.get("BAZIG_DEV_RELOAD") != null });
 }
 
+fn indexOfIgnoreCase(haystack: []const u8, needle: []const u8) ?usize {
+    if (needle.len > haystack.len) return null;
+    for (0..haystack.len - needle.len + 1) |i| {
+        if (std.ascii.eqlIgnoreCase(haystack[i .. i + needle.len], needle)) return i;
+    }
+    return null;
+}
+
+fn prefersMarkdown(ctx: *const bazig.Context) bool {
+    const accept = ctx.header("accept") orelse return false;
+    const md = indexOfIgnoreCase(accept, "text/markdown") orelse return false;
+    const html = indexOfIgnoreCase(accept, "text/html") orelse return true;
+    return md < html;
+}
+
 fn register(app: *bazig.Application) !void {
     try app.get("/hello/:name", hello);
     try app.websocket("/echo", "echo", .{ .max_sockets = 100, .max_message = 1024 }, echo);
     inline for (@import("generated/files.zig").files) |file| {
         try app.get(file[0], struct {
             fn serve(ctx: *bazig.Context) !void {
+                if (comptime @TypeOf(file[3]) != @TypeOf(null)) {
+                    if (prefersMarkdown(ctx)) {
+                        return ctx.sendCompressed(.ok, file[3], "text/markdown; charset=utf-8");
+                    }
+                }
                 try ctx.sendCompressed(.ok, file[1], file[2]);
             }
         }.serve);
@@ -83,4 +103,28 @@ test "the site serves the embedded homepage without exposing files from the proj
     var nested = try client.get("/docs/unknown");
     defer nested.deinit();
     try nested.expectStatus(.not_found);
+}
+
+test "Accept: text/markdown negotiates Markdown for docs and home" {
+    var app = try bazig.Application.init(std.testing.allocator, .{});
+    defer app.deinit();
+    try register(&app);
+    app.finalize();
+    const client = bazig.testing.Client.init(&app, std.testing.allocator, std.testing.io);
+    var doc_md = try client.request(.GET, "/docs/quickstart", "", &.{.{ .name = "accept", .value = "text/markdown" }});
+    defer doc_md.deinit();
+    try doc_md.expectStatus(.ok);
+    try std.testing.expectEqualStrings("text/markdown; charset=utf-8", doc_md.header("content-type") orelse "");
+    try std.testing.expect(std.mem.startsWith(u8, doc_md.body, "# Your first Bazig app"));
+
+    var home_md = try client.request(.GET, "/", "", &.{.{ .name = "accept", .value = "text/markdown, text/html;q=0.8" }});
+    defer home_md.deinit();
+    try home_md.expectStatus(.ok);
+    try std.testing.expectEqualStrings("text/markdown; charset=utf-8", home_md.header("content-type") orelse "");
+    try std.testing.expect(std.mem.startsWith(u8, home_md.body, "# Bazig"));
+
+    var browser_html = try client.request(.GET, "/docs/quickstart", "", &.{.{ .name = "accept", .value = "text/html, text/markdown;q=0.5" }});
+    defer browser_html.deinit();
+    try browser_html.expectStatus(.ok);
+    try std.testing.expectEqualStrings("text/html; charset=utf-8", browser_html.header("content-type") orelse "");
 }
