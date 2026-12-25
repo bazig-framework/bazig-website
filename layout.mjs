@@ -316,7 +316,7 @@ ${throughput([
     ["JSON over loopback", "4 workers, 4 clients, 4.6 µs p50", 769023],
     ["Plaintext over loopback", "4 workers, 4 clients, 5.3 µs p50", 712087],
   ])}
-<div class="bench-stats"><span><b>87.2 ns</b> per request in-process</span><span><b>4.5 MiB</b> loopback peak RSS</span><span><b>33.8 MiB</b> for 100,000 open connections</span><a href="/docs/benchmarking#native-linux-measurements--2026-12-21">Full HTTP report ${arrow}</a></div>
+<div class="bench-stats"><span><b>87.2 ns</b> per request in-process</span><span><b>4.5 MiB</b> loopback peak RSS</span><span><b>33.8 MiB</b> for 100,000 open connections</span><a href="/docs/benchmarking#http-throughput">Full HTTP report ${arrow}</a></div>
 </div>
 <div class="bench-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" hidden>
 <div class="bench-head"><h3>Time to load 20 posts and their authors</h3><p>Bare-metal Arch Linux, ReleaseFast. Shorter bars are faster. Each database has its own scale.</p></div>
