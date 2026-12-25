@@ -6,7 +6,7 @@ Looking to learn or use Bazig? Head to the [website](https://www.bazig.tech) or 
 
 ## Development
 
-Requires Git, Zig 0.17.1 and Bun 1.3.9. `zig build` calls Bun to turn the framework's documentation into pages. After pulling a new framework pin, run `git submodule update --init`.
+Requires Git, Zig 0.17.1 and Bun 1.3.9. `zig build` calls Bun to turn the framework's documentation into pages. If you cloned without `--recurse-submodules`, or after pulling a new framework pin, run `git submodule update --init`.
 
 ```sh
 git clone --recurse-submodules https://github.com/bazig-framework/bazig-website.git
