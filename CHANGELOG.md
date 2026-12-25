@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Documentation and installers for Bazig 0.1.1.
 - Vim navigation for scrolling, following links, paging through docs and slides, and opening search. Press `?` to see the keys or turn them off.
 - Homepage with install commands in the hero, a linked index of built-in features, benchmark charts that name each environment, a fault sweep to explore, and lessons to start from.
 - Self-hosted JetBrains Mono for code, highlighted API signatures, and a page outline that follows the reader on guides and API pages.

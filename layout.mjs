@@ -28,7 +28,7 @@ export const homeFaqs = [
   },
   {
     q: "Which Zig version and operating systems does Bazig support?",
-    a: "Bazig 0.1.0 requires Zig 0.17.1. Each minor release supports exactly one Zig version. Development targets Windows 11 and Linux, and production deployment targets Linux x86_64 (aarch64 compiles with -Dtarget=aarch64-linux). macOS is outside the supported scope.",
+    a: "Bazig 0.1.1 requires Zig 0.17.1. Each minor release supports exactly one Zig version. Development targets Windows 11 and Linux, and production deployment targets Linux x86_64 (aarch64 compiles with -Dtarget=aarch64-linux). macOS is outside the supported scope.",
   },
   {
     q: "How do I install Bazig and start a new project?",
@@ -52,7 +52,7 @@ export const homeFaqs = [
   },
   {
     q: "What license is Bazig released under and what is its stability policy?",
-    a: "Bazig is MIT licensed. Version 0.1.0 is pre-1.0: minor releases can change the public API, normally after one minor release of deprecation. Security fixes can require immediate breaking changes. See the compatibility matrix and API stability policy for details.",
+    a: "Bazig is MIT licensed. Version 0.1.1 is pre-1.0: minor releases can change the public API, normally after one minor release of deprecation. Security fixes can require immediate breaking changes. See the compatibility matrix and API stability policy for details.",
   },
 ];
 
