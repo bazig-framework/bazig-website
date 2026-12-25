@@ -109,11 +109,11 @@ const docDescriptions = {
   "services-performance":
     "Measured overhead of Bazig memory cache, local storage, SQL queue, events, mail encoding, scheduler, and Redis/Valkey against raw hand-written baselines.",
   compatibility:
-    "Supported platforms for Bazig 0.1.0: Zig 0.17.1, Linux x86_64/aarch64, Windows 11, PostgreSQL 15–19, MySQL 8.4/9, MariaDB 11.4, SQLite 3.55, Redis/Valkey.",
+    "Supported platforms for Bazig 0.1.1: Zig 0.17.1, Linux x86_64/aarch64, Windows 11, PostgreSQL 15–19, MySQL 8.4/9, MariaDB 11.4, SQLite 3.55, Redis/Valkey.",
   "api-stability":
     "Pre-1.0 public API stability policy for Bazig: deprecation windows, security fixes, api-surface.txt tracking, and one Zig compiler version per minor release.",
   changelog:
-    "Bazig v0.1.0 release notes: HTTP/1.1, SSE, WebSockets, epoll, OpenSSL TLS, SQLite/Postgres/MySQL ORM, auth, Vue/Inertia, services, and fault sweeps.",
+    "Bazig release notes and upgrade steps. 0.1.1 brings faster SQLite and HTTP, lower memory use, quicker Journal search, and safer Vite detection in the CLI.",
 };
 
 // French documentation (vendor/bazig/docs/fr/) paired with English equivalents for hreflang
