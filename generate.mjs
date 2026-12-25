@@ -9,7 +9,7 @@ const framework = (path) => read(root + "/" + path);
 const revision = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const commit = revision("rev-parse", ":" + root);
 if (commit !== revision("-C", root, "rev-parse", "HEAD"))
-  throw Error("Run bun run build to check out the pinned Bazig revision");
+  throw Error("Run git submodule update --init to check out the pinned Bazig revision");
 const commitDateIso = revision("-C", root, "show", "-s", "--format=%cI", "HEAD");
 const updatedAt = new Date(commitDateIso).toISOString().replace(/\.\d{3}Z$/, "Z");
 const lastmod = updatedAt.slice(0, 10);

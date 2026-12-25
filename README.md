@@ -6,11 +6,13 @@ Looking to learn or use Bazig? Head to the [website](https://www.bazig.tech) or 
 
 ## Development
 
-Requires Git, Zig 0.17.1 and Bun 1.3.9.
+Requires Git, Zig 0.17.1 and Bun 1.3.9. `zig build` calls Bun to turn the framework's documentation into pages. After pulling a new framework pin, run `git submodule update --init`.
 
 ```sh
-bun run build run          # Initialize vendor/bazig, generate pages, and serve locally
-bun run build test         # Run Zig unit tests
+git clone --recurse-submodules https://github.com/bazig-framework/bazig-website.git
+cd bazig-website
+zig build run              # Generate pages and serve locally
+zig build test             # Run Zig unit tests
 node tests/site.mjs        # Check routes, links, search index, installers and echo WebSocket
 node tests/browser.mjs     # Run Playwright checks (Node 24, npm ci first)
 ```
