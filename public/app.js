@@ -88,7 +88,7 @@ field.oninput = () => {
   if (entries) search();
 };
 field.onkeydown = (e) => {
-  if (e.key === "Enter") {
+  if (e.key === "Enter" && !e.isComposing) {
     e.preventDefault();
     if (entries) results.querySelector("a")?.click();
     else submitted = true;
@@ -213,7 +213,7 @@ document.addEventListener("keydown", (e) => {
   if (!vim.checked || e.key === "Shift") return;
   if (hints.length && e.key.length === 1) {
     e.preventDefault();
-    if (!e.repeat) followHint(e.key);
+    if (!e.repeat) followHint(e.key.toLowerCase());
     return;
   }
   const key = e.key === "g" && performance.now() < gDeadline ? "gg" : e.key;
@@ -456,9 +456,13 @@ if (outline.length) {
   const targets = outline.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
   let current;
   const track = () => {
-    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    // The last sections cannot reach the top, so trust the link the reader followed while it is visible.
+    const followed = outline.findIndex((link) => link.hash === location.hash);
     const passed = atEnd
-      ? targets.length - 1
+      ? targets[followed]?.getBoundingClientRect().top >= 0
+        ? followed
+        : targets.length - 1
       : targets.findLastIndex((target) => target.getBoundingClientRect().top < 140);
     const link = outline[Math.max(passed, 0)];
     if (link === current) return;
@@ -471,4 +475,5 @@ if (outline.length) {
   };
   track();
   addEventListener("scroll", track, { passive: true });
+  addEventListener("hashchange", track);
 }
