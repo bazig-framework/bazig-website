@@ -105,7 +105,7 @@ const docDescriptions = {
   "data-performance":
     "Benchmark comparison of raw SQL JOIN, Bazig Data Mapper batched db.load, and N+1 loops on SQLite, PostgreSQL 18.7 (6.6x faster), and MariaDB 13.1 (6.5x).",
   "journal-performance":
-    "Native Linux performance report for Bazig Journal (1,000 SQLite FTS5 articles): 5,157 to 5,302 req/s, 0.71 ms p50, 11.6 MB idle RSS, 2.8 MB stripped binary.",
+    "Linux performance report for Bazig Journal (1,000 SQLite FTS5 articles): 5,157 to 5,302 req/s, 0.71 ms p50, 11.6 MB idle RSS, 2.8 MB stripped binary.",
   "services-performance":
     "Measured overhead of Bazig memory cache, local storage, SQL queue, events, mail encoding, scheduler, and Redis/Valkey against raw hand-written baselines.",
   compatibility:
@@ -344,6 +344,7 @@ for (const part of framework("api-surface.txt").trim().split(/^# /m).slice(1)) {
   const route = "/api/" + name.replaceAll("/", "-").replace("bazig --help", "cli");
   const source = isZig ? framework(file).split(/\r?\n/) : [];
   const idFor = anchorIds();
+  const toc = [];
   const title = label === "root" ? "bazig" : label;
   index.push([title, "API reference", route]);
   let html = isZig
@@ -390,7 +391,8 @@ for (const part of framework("api-surface.txt").trim().split(/^# /m).slice(1)) {
         }
       }
     }
-    html += `<section id="${id}" class="signature"><a href="#${id}"><code>${escape(signature)}</code></a>${detail ? "<p>" + escape(detail).replace(/`([^`]+)`/g, "<code>$1</code>") + "</p>" : ""}</section>`;
+    if (isZig) toc.push([symName, "#" + id]);
+    html += `<section id="${id}" class="signature"><a href="#${id}"><code${isZig ? ' class="language-zig"' : ""}>${escape(signature)}</code></a>${detail ? "<p>" + escape(detail).replace(/`([^`]+)`/g, "<code>$1</code>") + "</p>" : ""}</section>`;
     mdLines.push("```zig", signature, "```");
     if (detail) mdLines.push("", detail);
     mdLines.push("");
@@ -407,7 +409,7 @@ for (const part of framework("api-surface.txt").trim().split(/^# /m).slice(1)) {
     label,
     description,
     html,
-    toc: [],
+    toc,
     markdown: mdLines.join("\n").trim() + "\n",
   });
 }
@@ -456,10 +458,16 @@ function contents(pages, filter = () => true) {
       (group) =>
         `<section><h2>${group}</h2>${[...pages]
           .filter(([, p]) => p.group === group)
-          .map(([url, p]) => `<a href="${url}">${escape(p.label)}${arrow}</a>`)
+          .map(([url, p]) => `<a href="${url}">${escape(p.label.replace(group + "/", ""))}</a>`)
           .join("")}</section>`,
     )
     .join("");
+}
+function described(pages, group) {
+  return `<div class="rows">${[...pages]
+    .filter(([, p]) => p.group === group)
+    .map(([url, p]) => `<a href="${url}"><h2>${escape(p.label)}</h2><p>${escape(p.description)}</p>${arrow}</a>`)
+    .join("")}</div>`;
 }
 function page(route, title, html, opts = {}) {
   routes.push(route);
@@ -540,12 +548,12 @@ tour.forEach(([title, body, code, link, action], i) => {
     title,
     `<main id="main" class="wrap presentation">
     ${crumbsHtml(crumbs)}
-    <p>A request in Bazig · ${i + 1} of ${tour.length}</p>
     <h1>${title}</h1><p>${body}</p>
     <pre><code class="language-zig">${escape(code)}</code></pre>
     <a href="${link}">${action}</a>
     <nav class="actions" aria-label="Slides">
     <a rel="prev" href="${i ? tourUrl(i - 1) : "/"}">${i ? "Previous" : "Home"}</a>
+    <span>A request in Bazig, ${i + 1} of ${tour.length}</span>
     <a rel="next" class="primary" href="${i + 1 < tour.length ? tourUrl(i + 1) : "/docs/quickstart"}">${i + 1 < tour.length ? "Next" : "Get started"} ${arrow}</a>
     </nav></main>`,
     {
@@ -572,7 +580,7 @@ tour.forEach(([title, body, code, link, action], i) => {
 
 const homeDescription =
   `Bazig v${version}: MIT-licensed full-stack web framework for Zig 0.17.1 with routing, SQL/ORM, auth, templates, Vue/Inertia, WebSockets, and fault testing.`;
-page("/", "The full-stack web framework for Zig", home(repo, version), {
+page("/", "The full-stack web framework for Zig", home(repo, version, siteUrl), {
   description: homeDescription,
   alternateMarkdown: "/llms.txt",
   mdFile: llmsFile,
@@ -649,9 +657,9 @@ const directoryDescriptions = {
 };
 for (const [path, title, pages, filter] of [
   ["/docs", "Documentation", docs],
-  ["/tutorials", "Tutorials", docs, (g) => g === "Tutorials"],
+  ["/tutorials", "Tutorials", docs, "Tutorials"],
   ["/guides", "Guides", docs, (g) => !["Tutorials", "Reference", "Examples", "Engineering"].includes(g)],
-  ["/examples", "Examples", docs, (g) => g === "Examples"],
+  ["/examples", "Examples", docs, "Examples"],
   ["/api", "API reference", api],
 ]) {
   const desc = directoryDescriptions[path];
@@ -672,7 +680,7 @@ for (const [path, title, pages, filter] of [
   page(
     path,
     title,
-    `<main class="wrap directory" id="main"><h1 class="${path.slice(1)}">${chameleon("zigzag")}${title}</h1><p>${text}</p><div class="topics">${contents(pages, filter)}</div></main>`,
+    `<main class="wrap directory" id="main"><h1 class="${path.slice(1)}">${chameleon("zigzag")}${title}</h1><p>${text}</p>${typeof filter === "string" ? described(pages, filter) : `<div class="topics">${contents(pages, filter)}</div>`}</main>`,
     {
       description: desc,
       alternates: pairAlternates(path),
@@ -798,8 +806,7 @@ for (const [pages, cfg] of [
       p.seoTitle || p.title,
       `<main class="wrap reader" id="main">
       <nav class="side" aria-label="Topics"><details open><summary>${cfg.browse}</summary>${side}</details></nav>
-      <article>${crumbsHtml(crumbs)}
-      <div class="meta-bar"><span>${escape(p.group)}</span><div class="meta-links">${langSwitch}<a href="${mdRoute}">${cfg.mdLabel}</a></div></div>
+      <article><div class="meta-bar">${crumbsHtml(crumbs)}<div class="meta-links">${langSwitch}<a href="${mdRoute}">${cfg.mdLabel}</a></div></div>
       <h1>${escape(p.title)}</h1>${p.html}
       <nav class="pager" aria-label="Page navigation">${pagerLinks}</nav></article>
       <nav class="toc" aria-label="${cfg.tocLabel}">${p.toc.length ? `<strong>${cfg.tocLabel}</strong>` : ""}${p.toc.map(([text, href]) => `<a href="${href}">${escape(text)}</a>`).join("")}</nav>
@@ -949,6 +956,7 @@ const types = {
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".txt": "text/plain",
 };
 for (const name of readdirSync("public").sort())

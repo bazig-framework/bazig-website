@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Vim navigation for scrolling, following links, paging through docs and slides, and opening search. Press `?` to see the keys or turn them off.
+- Homepage with install commands in the hero, a linked index of built-in features, benchmark charts that name each environment, a fault sweep to explore, and lessons to start from.
+- Self-hosted JetBrains Mono for code, highlighted API signatures, and a page outline that follows the reader on guides and API pages.
+- Theme follows the system preference until the visitor picks one, without a flash on load.
+- Stylesheet and script URLs change with their content, so a deploy no longer mixes new pages with cached assets.
+- Journal benchmark figures in the FAQ now name WSL2, where they were measured.
+
 ## 0.1.0
 
 Initial public release of the Bazig website (`https://www.bazig.tech`).
