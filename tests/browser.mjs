@@ -168,6 +168,13 @@ try {
       assert.equal(await current.count(), 1);
       await page.locator('.toc a[href="#json"]').click();
       await current.filter({ hasText: /^json$/ }).waitFor();
+      await page.goto(base + "/api/routing");
+      for (const link of await page.locator(".toc a").all()) {
+        await link.click();
+        await current.filter({ hasText: await link.textContent() }).waitFor();
+        assert.equal(await link.getAttribute("aria-current"), "location", "The outline marks the link just followed");
+      }
+      await page.goto(base + "/api/context");
     }
     await page.evaluate(() => scrollTo(0, 0));
     await capture("api");
@@ -178,7 +185,7 @@ try {
     assert.equal(await hints.count(), 0);
     await press("f");
     const homeHint = await hints.first().textContent();
-    for (const key of homeHint) await press(key);
+    for (const key of homeHint) await press(key.toUpperCase());
     await page.waitForURL(base + "/");
     await page.goto(base + "/api/context");
     if (width === 390) {

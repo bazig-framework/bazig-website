@@ -842,6 +842,14 @@ output#sweep-out small {
 .bench-panel[hidden] {
   display: none;
 }
+@media (scripting: none) {
+  .bench-panel[hidden] {
+    display: block;
+  }
+  .bench-tabs {
+    display: none;
+  }
+}
 .bench-head {
   margin-bottom: 22px;
 }
@@ -1267,7 +1275,8 @@ dialog form button {
   accent-color: var(--accent);
 }
 #shortcuts dl {
-  margin: 8px 20px 12px;
+  margin: 0;
+  padding: 8px 20px 12px;
 }
 #shortcuts dl div {
   display: flex;
