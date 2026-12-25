@@ -132,7 +132,8 @@ function cancelKeys() {
 addEventListener("blur", cancelKeys);
 addEventListener("pointerdown", cancelKeys);
 addEventListener("resize", cancelKeys);
-addEventListener("scroll", cancelKeys, true);
+// Not a pending "g": the scroll event of "G" can arrive after it.
+addEventListener("scroll", () => hints.length && cancelKeys(), true);
 
 function showHints() {
   const keys = "asdfghjklqwertyuiopzxcvbnm";
