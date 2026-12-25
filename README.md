@@ -25,6 +25,37 @@ git add vendor/bazig
 
 ## Deployment
 
-Build with `bun run build -Doptimize=safe -Dcpu=baseline` on x86_64 Linux. Install `zig-out/bin/bazig-app` at `/opt/bazig-website/bazig-app` with mode `0755`, then restart `bazig-website` using [deploy/bazig-website.service](deploy/bazig-website.service) and [deploy/Caddyfile](deploy/Caddyfile). Run `node tests/site.mjs https://www.bazig.tech` after deploying.
+Every push to `main` that passes CI is deployed to the server. CI sends the binary it tested, checks https://www.bazig.tech and restores the previous binary if that check fails. To deploy again without a new commit, run the **Website CI** workflow on `main`.
+
+The site documents and installs the pinned framework revision, so move the pin only to a released tag.
+
+### Set up the server
+
+The server needs systemd, Caddy, curl and sudo, with [deploy/bazig-website.service](deploy/bazig-website.service) and [deploy/Caddyfile](deploy/Caddyfile) installed. CI does not update these two files or the script below. As root, from a checkout of this repository:
+
+```sh
+install -d -m 755 /opt/bazig-website
+install -m 755 deploy/receive.sh /usr/local/sbin/bazig-website-deploy
+useradd --create-home --shell /bin/bash deploy
+echo 'deploy ALL=(root) NOPASSWD: /usr/local/sbin/bazig-website-deploy ""' > /etc/sudoers.d/bazig-website
+chmod 440 /etc/sudoers.d/bazig-website && visudo -c
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+```
+
+Create a key on your own machine with `ssh-keygen -t ed25519 -N '' -C bazig-website-deploy -f bazig-website-deploy`. On the server, put the public key in `/home/deploy/.ssh/authorized_keys` on one line that allows only the script:
+
+```text
+restrict,command="sudo /usr/local/sbin/bazig-website-deploy" ssh-ed25519 AAAA... bazig-website-deploy
+```
+
+### Set up GitHub
+
+Create a `production` environment that only `main` can deploy to, then set `DEPLOY_HOST` last, because it turns deployment on:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `DEPLOY_SSH_KEY` | `production` secret | The private key |
+| `DEPLOY_KNOWN_HOSTS` | `production` variable | The server's line from `ssh-keyscan -t ed25519 HOST`, compared with `/etc/ssh/ssh_host_ed25519_key.pub` on the server |
+| `DEPLOY_HOST` | Repository variable | The server's host name or address |
 
 [MIT licensed](LICENSE).
